@@ -1,0 +1,1200 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Colektivo — Inteligencia de Mercado Mexicana</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+
+:root {
+  --bg: #030810;
+  --bg2: #060e1a;
+  --blue-deep: #0a1628;
+  --blue-mid: #112240;
+  --blue-bright: #1d4ed8;
+  --blue-glow: #3b82f6;
+  --blue-light: #60a5fa;
+  --blue-pale: #bfdbfe;
+  --accent: #00d4ff;
+  --accent2: #0ea5e9;
+  --text: #e2eeff;
+  --muted: #5a7fa8;
+  --border: rgba(30,70,130,0.3);
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Outfit', sans-serif;
+  font-weight: 300;
+  overflow-x: hidden;
+  cursor: none;
+}
+
+/* Custom cursor */
+.cursor {
+  width: 8px; height: 8px;
+  background: var(--accent);
+  border-radius: 50%;
+  position: fixed;
+  pointer-events: none;
+  z-index: 9999;
+  transition: transform 0.1s;
+  box-shadow: 0 0 12px var(--accent);
+}
+.cursor-ring {
+  width: 32px; height: 32px;
+  border: 1px solid var(--accent);
+  border-radius: 50%;
+  position: fixed;
+  pointer-events: none;
+  z-index: 9998;
+  transition: all 0.15s ease;
+  opacity: 0.5;
+}
+
+/* SCANLINE OVERLAY */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0,0,0,0.08) 2px,
+    rgba(0,0,0,0.08) 4px
+  );
+  pointer-events: none;
+  z-index: 1000;
+}
+
+/* NAV */
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 500;
+  padding: 1.4rem 5%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+  background: rgba(3,8,16,0.8);
+  backdrop-filter: blur(20px);
+}
+
+.logo {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.6rem;
+  letter-spacing: 0.15em;
+  color: var(--text);
+  text-decoration: none;
+}
+.logo-dot { color: var(--accent); }
+
+.nav-right { display: flex; align-items: center; gap: 2.5rem; }
+
+.nav-links { display: flex; gap: 2rem; list-style: none; }
+.nav-links a {
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 0.8rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  transition: color 0.2s;
+}
+.nav-links a:hover { color: var(--accent); }
+
+.nav-btn {
+  background: transparent;
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  padding: 0.5rem 1.2rem;
+  font-family: 'Outfit', sans-serif;
+  font-size: 0.78rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: none;
+  transition: all 0.2s;
+  text-decoration: none;
+}
+.nav-btn:hover {
+  background: var(--accent);
+  color: var(--bg);
+}
+
+/* HERO */
+.hero {
+  position: relative;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+}
+
+#particle-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.hero-content {
+  position: relative;
+  z-index: 10;
+  padding: 0 5%;
+  max-width: 700px;
+}
+
+.hero-label {
+  font-size: 0.72rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 1.5rem;
+  opacity: 0;
+  animation: revealUp 0.8s 0.3s ease forwards;
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+.hero-label::before {
+  content: '';
+  width: 30px; height: 1px;
+  background: var(--accent);
+}
+
+.hero-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(4rem, 9vw, 8rem);
+  line-height: 0.92;
+  letter-spacing: 0.02em;
+  opacity: 0;
+  animation: revealUp 0.8s 0.4s ease forwards;
+}
+
+.hero-title-accent { color: var(--accent); }
+
+.hero-sub {
+  margin-top: 1.8rem;
+  font-size: 1rem;
+  color: var(--muted);
+  line-height: 1.7;
+  max-width: 460px;
+  opacity: 0;
+  animation: revealUp 0.8s 0.5s ease forwards;
+}
+
+.hero-actions {
+  display: flex;
+  gap: 1rem;
+  margin-top: 2.5rem;
+  opacity: 0;
+  animation: revealUp 0.8s 0.6s ease forwards;
+}
+
+.btn-primary {
+  background: var(--blue-bright);
+  color: #fff;
+  border: none;
+  padding: 0.9rem 2rem;
+  font-family: 'Outfit', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: none;
+  transition: all 0.2s;
+  box-shadow: 0 0 40px rgba(29,78,216,0.5);
+  text-decoration: none;
+}
+.btn-primary:hover {
+  background: var(--blue-glow);
+  box-shadow: 0 0 60px rgba(59,130,246,0.6);
+  transform: translateY(-2px);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--border);
+  padding: 0.9rem 2rem;
+  font-family: 'Outfit', sans-serif;
+  font-size: 0.85rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: none;
+  transition: all 0.2s;
+  text-decoration: none;
+}
+.btn-ghost:hover { border-color: var(--blue-light); color: var(--blue-light); }
+
+/* STATS */
+.stats-row {
+  position: relative;
+  z-index: 10;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  background: rgba(6,14,26,0.95);
+}
+
+.stat-cell {
+  padding: 2rem;
+  border-right: 1px solid var(--border);
+  text-align: center;
+}
+.stat-cell:last-child { border-right: none; }
+
+.stat-n {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 3rem;
+  letter-spacing: 0.05em;
+  color: var(--accent);
+  display: block;
+  line-height: 1;
+}
+.stat-l {
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-top: 0.4rem;
+}
+
+/* SECTIONS */
+section {
+  position: relative;
+  z-index: 10;
+  padding: 7rem 5%;
+}
+
+.section-label {
+  font-size: 0.7rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+.section-label::before { content: '//'; opacity: 0.5; }
+
+.section-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(2.5rem, 5vw, 4.5rem);
+  letter-spacing: 0.03em;
+  line-height: 0.95;
+  max-width: 700px;
+  margin-bottom: 1.5rem;
+}
+
+.section-sub {
+  color: var(--muted);
+  font-size: 0.95rem;
+  line-height: 1.7;
+  max-width: 500px;
+}
+
+/* PRODUCTS */
+.products-section { background: var(--bg2); }
+
+.products-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  background: var(--border);
+  margin-top: 4rem;
+  border: 1px solid var(--border);
+}
+
+.prod-card {
+  background: var(--bg2);
+  padding: 2.5rem 2rem;
+  position: relative;
+  transition: background 0.3s;
+  overflow: hidden;
+}
+.prod-card:hover { background: var(--blue-deep); }
+
+.prod-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.prod-card:hover::before { opacity: 1; }
+
+.prod-num {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 5rem;
+  color: rgba(0,212,255,0.06);
+  position: absolute;
+  top: 1rem; right: 1.5rem;
+  line-height: 1;
+}
+
+.prod-tag {
+  font-size: 0.68rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 1rem;
+}
+
+.prod-name {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 2rem;
+  letter-spacing: 0.05em;
+  margin-bottom: 0.8rem;
+}
+
+.prod-desc {
+  color: var(--muted);
+  font-size: 0.88rem;
+  line-height: 1.6;
+  margin-bottom: 1.5rem;
+}
+
+.prod-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.p-tag {
+  font-size: 0.68rem;
+  padding: 0.25rem 0.6rem;
+  border: 1px solid var(--border);
+  color: var(--muted);
+  letter-spacing: 0.04em;
+}
+
+/* SIMULATOR SECTION */
+.sim-section {
+  background: var(--bg);
+  border-top: 1px solid var(--border);
+}
+
+.sim-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr;
+  gap: 5rem;
+  align-items: start;
+  margin-top: 4rem;
+}
+
+/* Simulator UI */
+.sim-terminal {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  position: relative;
+  overflow: hidden;
+}
+
+.sim-terminal::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, var(--accent), var(--blue-bright), transparent);
+}
+
+.sim-topbar {
+  padding: 0.8rem 1.2rem;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.sim-dot { width: 8px; height: 8px; border-radius: 50%; }
+.sim-dot-r { background: #ff5f57; }
+.sim-dot-y { background: #febc2e; }
+.sim-dot-g { background: #28c840; }
+.sim-topbar-title {
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  text-transform: uppercase;
+  margin-left: 0.5rem;
+}
+
+.sim-body { padding: 1.5rem; }
+
+.sim-label {
+  font-size: 0.68rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 0.6rem;
+}
+
+.sim-input {
+  width: 100%;
+  background: rgba(0,0,0,0.4);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-family: 'Outfit', sans-serif;
+  font-size: 0.9rem;
+  padding: 0.9rem 1rem;
+  resize: none;
+  outline: none;
+  transition: border-color 0.2s;
+  min-height: 80px;
+}
+.sim-input:focus { border-color: var(--accent); }
+.sim-input::placeholder { color: var(--muted); }
+
+.sim-filters {
+  display: flex;
+  gap: 0.5rem;
+  margin: 1rem 0;
+  flex-wrap: wrap;
+}
+
+.sim-filter {
+  font-size: 0.68rem;
+  padding: 0.3rem 0.7rem;
+  border: 1px solid var(--border);
+  color: var(--muted);
+  background: transparent;
+  cursor: none;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  transition: all 0.2s;
+  font-family: 'Outfit', sans-serif;
+}
+.sim-filter.active {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: rgba(0,212,255,0.05);
+}
+.sim-filter:hover { border-color: var(--muted); color: var(--text); }
+
+.sim-run-btn {
+  width: 100%;
+  background: var(--blue-bright);
+  border: none;
+  color: #fff;
+  font-family: 'Outfit', sans-serif;
+  font-size: 0.82rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 0.9rem;
+  cursor: none;
+  transition: all 0.2s;
+  margin-top: 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+}
+.sim-run-btn:hover { background: var(--blue-glow); }
+.sim-run-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* RESULTS */
+.sim-results { display: none; margin-top: 1.5rem; border-top: 1px solid var(--border); padding-top: 1.5rem; }
+.sim-results.show { display: block; }
+
+.result-bars { margin-bottom: 1.2rem; }
+.r-bar { margin-bottom: 0.7rem; }
+.r-bar-top { display: flex; justify-content: space-between; font-size: 0.78rem; margin-bottom: 0.3rem; }
+.r-bar-top span:last-child { color: var(--accent); font-weight: 500; }
+.r-track { height: 4px; background: rgba(255,255,255,0.06); }
+.r-fill { height: 100%; background: linear-gradient(90deg, var(--blue-bright), var(--accent)); transition: width 1s ease; }
+
+.objections-title {
+  font-size: 0.68rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin: 1.2rem 0 0.6rem;
+}
+.objection-item {
+  font-size: 0.8rem;
+  color: var(--muted);
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  gap: 0.6rem;
+}
+.objection-item::before { content: '▸'; color: var(--accent); }
+
+.responses-list { margin-top: 1.2rem; max-height: 300px; overflow-y: auto; }
+.resp-item {
+  padding: 0.8rem;
+  border: 1px solid var(--border);
+  margin-bottom: 0.5rem;
+  background: rgba(0,0,0,0.2);
+}
+.resp-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.4rem;
+}
+.resp-name { font-size: 0.8rem; font-weight: 500; }
+.resp-colonia { font-size: 0.7rem; color: var(--muted); }
+.resp-badge {
+  font-size: 0.65rem;
+  padding: 0.2rem 0.5rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.badge-si { background: rgba(16,185,129,0.15); color: #10b981; border: 1px solid rgba(16,185,129,0.3); }
+.badge-no { background: rgba(239,68,68,0.15); color: #ef4444; border: 1px solid rgba(239,68,68,0.3); }
+.badge-talvez { background: rgba(245,158,11,0.15); color: #f59e0b; border: 1px solid rgba(245,158,11,0.3); }
+.resp-text { font-size: 0.78rem; color: var(--muted); line-height: 1.5; }
+
+.sim-loading { display: none; text-align: center; padding: 2rem; }
+.sim-loading.show { display: block; }
+.loading-text {
+  font-size: 0.78rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent);
+  animation: pulse 1.5s ease infinite;
+}
+@keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+/* COLONIAS */
+.colonias-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+  margin-top: 3rem;
+}
+
+.col-card {
+  background: var(--bg2);
+  padding: 1.5rem;
+  transition: background 0.2s;
+}
+.col-card:hover { background: var(--blue-deep); }
+.col-name { font-weight: 500; font-size: 0.9rem; margin-bottom: 0.2rem; }
+.col-nse { font-size: 0.65rem; color: var(--accent); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 0.4rem; }
+.col-desc { font-size: 0.72rem; color: var(--muted); line-height: 1.4; }
+
+/* CTA */
+.cta-section { text-align: center; background: var(--bg2); border-top: 1px solid var(--border); }
+
+.cta-inner {
+  max-width: 700px;
+  margin: 0 auto;
+  position: relative;
+}
+
+.cta-glow {
+  position: absolute;
+  width: 500px; height: 300px;
+  background: radial-gradient(ellipse, rgba(29,78,216,0.2), transparent 70%);
+  top: 50%; left: 50%;
+  transform: translate(-50%,-50%);
+  pointer-events: none;
+}
+
+.cta-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(3rem, 6vw, 5rem);
+  letter-spacing: 0.03em;
+  line-height: 0.95;
+  margin-bottom: 1.2rem;
+  position: relative;
+}
+
+/* FOOTER */
+footer {
+  position: relative;
+  z-index: 10;
+  padding: 2.5rem 5%;
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--bg);
+}
+footer p { font-size: 0.75rem; color: var(--muted); letter-spacing: 0.06em; }
+.footer-links { display: flex; gap: 2rem; list-style: none; }
+.footer-links a { font-size: 0.75rem; color: var(--muted); text-decoration: none; letter-spacing: 0.06em; transition: color 0.2s; }
+.footer-links a:hover { color: var(--accent); }
+
+/* ANIMATIONS */
+@keyframes revealUp {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+.reveal.visible { opacity: 1; transform: none; }
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--blue-mid); }
+
+@media (max-width: 900px) {
+  .products-grid, .sim-grid, .colonias-grid { grid-template-columns: 1fr; }
+  .stats-row { grid-template-columns: repeat(2,1fr); }
+  .nav-links { display: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- Cursor -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="logo">COLEKTIVO<span class="logo-dot">.</span></a>
+  <ul class="nav-links">
+    <li><a href="#productos">Productos</a></li>
+    <li><a href="#simulador">Simulador</a></li>
+    <li><a href="#cobertura">Cobertura</a></li>
+  </ul>
+  <div class="nav-right">
+    <a href="#simulador" class="nav-btn">Demo gratuita</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <canvas id="particle-canvas"></canvas>
+  <div class="hero-content">
+    <div class="hero-label">Inteligencia de mercado mexicana</div>
+    <h1 class="hero-title">
+      CONOCE AL<br>
+      <span class="hero-title-accent">CONSUMIDOR</span><br>
+      MEXICANO
+    </h1>
+    <p class="hero-sub">
+      Simulamos cómo responderán miles de personas reales de CDMX a tu producto, precio o campaña — antes de que inviertas un peso.
+    </p>
+    <div class="hero-actions">
+      <a href="#simulador" class="btn-primary">Probar ahora</a>
+      <a href="#productos" class="btn-ghost">Ver productos</a>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats-row reveal">
+  <div class="stat-cell">
+    <span class="stat-n">100+</span>
+    <span class="stat-l">Perfiles sintéticos</span>
+  </div>
+  <div class="stat-cell">
+    <span class="stat-n">20</span>
+    <span class="stat-l">Colonias de CDMX</span>
+  </div>
+  <div class="stat-cell">
+    <span class="stat-n">&lt;2min</span>
+    <span class="stat-l">Por simulación</span>
+  </div>
+  <div class="stat-cell">
+    <span class="stat-n">5</span>
+    <span class="stat-l">Niveles socioeconómicos</span>
+  </div>
+</div>
+
+<!-- PRODUCTS -->
+<section class="products-section" id="productos">
+  <p class="section-label reveal">Productos</p>
+  <h2 class="section-title reveal">SISTEMAS PARA LAS DECISIONES QUE IMPORTAN</h2>
+  <p class="section-sub reveal">Cada producto conecta el comportamiento predicho con la decisión que informa.</p>
+
+  <div class="products-grid reveal">
+    <div class="prod-card">
+      <div class="prod-num">01</div>
+      <div class="prod-tag">Empresas</div>
+      <h3 class="prod-name">LUMEN MX</h3>
+      <p class="prod-desc">Prueba estrategias, optimiza campañas y anticipa reacciones del mercado antes de comprometer capital.</p>
+      <div class="prod-tags">
+        <span class="p-tag">Testeo de precios</span>
+        <span class="p-tag">Lanzamientos</span>
+        <span class="p-tag">Segmentación</span>
+        <span class="p-tag">Posicionamiento</span>
+      </div>
+    </div>
+    <div class="prod-card">
+      <div class="prod-num">02</div>
+      <div class="prod-tag">Gobierno</div>
+      <h3 class="prod-name">SERAPH MX</h3>
+      <p class="prod-desc">Evalúa cómo responderán ciudadanos e instituciones a políticas, crisis o cambios regulatorios.</p>
+      <div class="prod-tags">
+        <span class="p-tag">Comunicación pública</span>
+        <span class="p-tag">Respuesta a crisis</span>
+        <span class="p-tag">Políticas públicas</span>
+      </div>
+    </div>
+    <div class="prod-card">
+      <div class="prod-num">03</div>
+      <div class="prod-tag">Agencias</div>
+      <h3 class="prod-name">PULSO API</h3>
+      <p class="prod-desc">Integra simulación de consumidores mexicanos directamente en tus herramientas y flujos de trabajo.</p>
+      <div class="prod-tags">
+        <span class="p-tag">API REST</span>
+        <span class="p-tag">White-label</span>
+        <span class="p-tag">Reportes PDF</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SIMULATOR -->
+<section id="simulador" class="sim-section">
+  <div class="sim-grid">
+    <div>
+      <p class="section-label reveal">Simulador en vivo</p>
+      <h2 class="section-title reveal">PREGUNTA.<br>SIMULA.<br>DECIDE.</h2>
+      <p class="section-sub reveal">Escribe cualquier pregunta de negocio y en menos de 2 minutos sabrás cómo responde el consumidor mexicano — segmentado por colonia, edad y nivel socioeconómico.</p>
+
+      <div style="margin-top: 2.5rem;" class="reveal">
+        <div style="font-size:0.72rem; letter-spacing:0.1em; text-transform:uppercase; color:var(--muted); margin-bottom:1rem;">Ejemplos de preguntas:</div>
+        <div style="display:flex; flex-direction:column; gap:0.5rem;">
+          <div onclick="setQuestion(this.textContent)" style="font-size:0.82rem; color:var(--muted); padding:0.6rem 0; border-bottom:1px solid var(--border); cursor:none; transition:color 0.2s;" onmouseover="this.style.color='var(--accent)'" onmouseout="this.style.color='var(--muted)'">¿Pagarías $500/mes por un gym cerca de tu colonia?</div>
+          <div onclick="setQuestion(this.textContent)" style="font-size:0.82rem; color:var(--muted); padding:0.6rem 0; border-bottom:1px solid var(--border); cursor:none; transition:color 0.2s;" onmouseover="this.style.color='var(--accent)'" onmouseout="this.style.color='var(--muted)'">¿Usarías una app de delivery de medicamentos a domicilio?</div>
+          <div onclick="setQuestion(this.textContent)" style="font-size:0.82rem; color:var(--muted); padding:0.6rem 0; border-bottom:1px solid var(--border); cursor:none; transition:color 0.2s;" onmouseover="this.style.color='var(--accent)'" onmouseout="this.style.color='var(--muted)'">¿Comprarías ropa de segunda mano en una app mexicana?</div>
+          <div onclick="setQuestion(this.textContent)" style="font-size:0.82rem; color:var(--muted); padding:0.6rem 0; cursor:none; transition:color 0.2s;" onmouseover="this.style.color='var(--accent)'" onmouseout="this.style.color='var(--muted)'">¿Contratarías un servicio de café móvil para tu empresa?</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TERMINAL -->
+    <div class="sim-terminal reveal">
+      <div class="sim-topbar">
+        <div class="sim-dot sim-dot-r"></div>
+        <div class="sim-dot sim-dot-y"></div>
+        <div class="sim-dot sim-dot-g"></div>
+        <span class="sim-topbar-title">Colektivo — Simulador CDMX v1.0</span>
+      </div>
+      <div class="sim-body">
+        <div class="sim-label">Tu pregunta</div>
+        <textarea class="sim-input" id="simQuestion" placeholder="¿Cuánto pagarías por...? ¿Usarías un servicio de...?" rows="3"></textarea>
+
+        <div class="sim-label" style="margin-top:1rem;">Filtrar por segmento</div>
+        <div class="sim-filters">
+          <button class="sim-filter active" onclick="toggleFilter(this)">Todos</button>
+          <button class="sim-filter" onclick="toggleFilter(this)">NSE A/B</button>
+          <button class="sim-filter" onclick="toggleFilter(this)">NSE C+</button>
+          <button class="sim-filter" onclick="toggleFilter(this)">NSE C/D</button>
+          <button class="sim-filter" onclick="toggleFilter(this)">18-30</button>
+          <button class="sim-filter" onclick="toggleFilter(this)">31-50</button>
+        </div>
+
+        <button class="sim-run-btn" id="simBtn" onclick="runSimulation()">
+          <span>▶</span> Simular 20 personas de CDMX
+        </button>
+
+        <div class="sim-loading" id="simLoading">
+          <div class="loading-text" id="loadingText">Inicializando perfiles sintéticos...</div>
+        </div>
+
+        <div class="sim-results" id="simResults">
+          <div class="result-bars" id="resultBars"></div>
+          <div class="objections-title">Principales objeciones detectadas</div>
+          <div id="objectionsList"></div>
+          <div class="objections-title" style="margin-top:1rem;">Respuestas individuales</div>
+          <div class="responses-list" id="responsesList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COLONIAS -->
+<section id="cobertura" style="background:var(--bg2); border-top:1px solid var(--border);">
+  <p class="section-label reveal">Cobertura</p>
+  <h2 class="section-title reveal">CADA COLONIA,<br>CADA PERFIL</h2>
+  <p class="section-sub reveal">Perfiles calibrados para la realidad específica de cada zona de CDMX y ZMVM.</p>
+
+  <div class="colonias-grid reveal">
+    <div class="col-card"><div class="col-name">Polanco</div><div class="col-nse">NSE A/B</div><div class="col-desc">Ejecutivos, directores, alto consumo</div></div>
+    <div class="col-card"><div class="col-name">Condesa / Roma</div><div class="col-nse">NSE B / C+</div><div class="col-desc">Creativos, freelancers, millennials</div></div>
+    <div class="col-card"><div class="col-name">Santa Fe</div><div class="col-nse">NSE A/B</div><div class="col-desc">Corporativos, abogados, finanzas</div></div>
+    <div class="col-card"><div class="col-name">Del Valle</div><div class="col-nse">NSE C / C+</div><div class="col-desc">Clase media profesional</div></div>
+    <div class="col-card"><div class="col-name">Coyoacán</div><div class="col-nse">NSE C / C+</div><div class="col-desc">Académicos, artistas, clase media</div></div>
+    <div class="col-card"><div class="col-name">Narvarte</div><div class="col-nse">NSE C</div><div class="col-desc">Jóvenes profesionistas, estudiantes</div></div>
+    <div class="col-card"><div class="col-name">Iztapalapa</div><div class="col-nse">NSE D / D+</div><div class="col-desc">Comerciantes, trabajadores, familias</div></div>
+    <div class="col-card"><div class="col-name">Ecatepec</div><div class="col-nse">NSE D / D+</div><div class="col-desc">Obreros, transporte, ZMVM</div></div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <div class="cta-inner reveal">
+    <div class="cta-glow"></div>
+    <h2 class="cta-title">ENTIENDE A TU<br><span style="color:var(--accent)">MERCADO</span><br>ANTES DE INVERTIR</h2>
+    <p style="color:var(--muted); max-width:420px; margin:0 auto 2.5rem; line-height:1.7; position:relative;">Solicita una demo gratuita y simula tu primera pregunta con 20 perfiles de CDMX — sin costo, sin compromiso.</p>
+    <a href="mailto:hola@colektivo.mx" class="btn-primary" style="position:relative;">Solicitar demo gratuita</a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p>© 2026 COLEKTIVO · CIUDAD DE MÉXICO</p>
+  <ul class="footer-links">
+    <li><a href="#">Privacidad</a></li>
+    <li><a href="#">Términos</a></li>
+    <li><a href="mailto:hola@colektivo.mx">Contacto</a></li>
+  </ul>
+</footer>
+
+<script>
+// ============ CUSTOM CURSOR ============
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursorRing');
+let mx = 0, my = 0, rx = 0, ry = 0;
+
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  cursor.style.left = mx - 4 + 'px';
+  cursor.style.top = my - 4 + 'px';
+});
+
+function animRing() {
+  rx += (mx - rx) * 0.12;
+  ry += (my - ry) * 0.12;
+  ring.style.left = rx - 16 + 'px';
+  ring.style.top = ry - 16 + 'px';
+  requestAnimationFrame(animRing);
+}
+animRing();
+
+// ============ PARTICLE HUMAN ============
+const canvas = document.getElementById('particle-canvas');
+const ctx = canvas.getContext('2d');
+
+function resize() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener('resize', () => { resize(); initParticles(); });
+
+// Human silhouette path points (normalized 0-1)
+function humanPoints() {
+  const pts = [];
+  const cx = 0.72, cy = 0.5;
+
+  // Head
+  for (let a = 0; a < Math.PI * 2; a += 0.15) {
+    pts.push({ x: cx + Math.cos(a) * 0.04, y: cy - 0.22 + Math.sin(a) * 0.05 });
+  }
+  // Neck
+  for (let i = 0; i < 8; i++) {
+    pts.push({ x: cx + (Math.random() - 0.5) * 0.015, y: cy - 0.15 + i * 0.008 });
+  }
+  // Torso
+  for (let i = 0; i < 60; i++) {
+    const t = i / 60;
+    const w = 0.065 + Math.sin(t * Math.PI) * 0.02;
+    pts.push({ x: cx + (Math.random() - 0.5) * w * 2, y: cy - 0.12 + t * 0.28 });
+  }
+  // Left arm
+  for (let i = 0; i < 30; i++) {
+    const t = i / 30;
+    pts.push({ x: cx - 0.07 - t * 0.08, y: cy - 0.1 + t * 0.18 });
+  }
+  // Right arm
+  for (let i = 0; i < 30; i++) {
+    const t = i / 30;
+    pts.push({ x: cx + 0.07 + t * 0.08, y: cy - 0.1 + t * 0.18 });
+  }
+  // Left leg
+  for (let i = 0; i < 40; i++) {
+    const t = i / 40;
+    pts.push({ x: cx - 0.025 - t * 0.01, y: cy + 0.16 + t * 0.3 });
+  }
+  // Right leg
+  for (let i = 0; i < 40; i++) {
+    const t = i / 40;
+    pts.push({ x: cx + 0.025 + t * 0.01, y: cy + 0.16 + t * 0.3 });
+  }
+  return pts;
+}
+
+let particles = [];
+
+class Particle {
+  constructor(tx, ty) {
+    this.tx = tx; // target x (normalized)
+    this.ty = ty; // target y (normalized)
+    this.x = Math.random();
+    this.y = Math.random();
+    this.size = Math.random() * 1.5 + 0.5;
+    this.speed = 0.02 + Math.random() * 0.03;
+    this.opacity = 0;
+    this.targetOpacity = 0.4 + Math.random() * 0.6;
+    this.drift = (Math.random() - 0.5) * 0.0008;
+    this.driftY = (Math.random() - 0.5) * 0.0003;
+    this.phase = Math.random() * Math.PI * 2;
+  }
+
+  update(t) {
+    // Move toward target
+    this.x += (this.tx - this.x) * this.speed;
+    this.y += (this.ty - this.y) * this.speed;
+    // Subtle drift
+    this.x += Math.sin(t * 0.001 + this.phase) * this.drift;
+    this.y += Math.cos(t * 0.0007 + this.phase) * this.driftY;
+    // Fade in
+    this.opacity += (this.targetOpacity - this.opacity) * 0.02;
+  }
+
+  draw() {
+    const px = this.x * canvas.width;
+    const py = this.y * canvas.height;
+    ctx.beginPath();
+    ctx.arc(px, py, this.size, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(0, 212, 255, ${this.opacity})`;
+    ctx.fill();
+  }
+}
+
+// Background floating particles
+class BgParticle {
+  constructor() {
+    this.x = Math.random() * canvas.width;
+    this.y = Math.random() * canvas.height;
+    this.vx = (Math.random() - 0.5) * 0.3;
+    this.vy = (Math.random() - 0.5) * 0.2;
+    this.size = Math.random() * 1 + 0.2;
+    this.opacity = Math.random() * 0.15 + 0.05;
+  }
+  update() {
+    this.x += this.vx;
+    this.y += this.vy;
+    if (this.x < 0) this.x = canvas.width;
+    if (this.x > canvas.width) this.x = 0;
+    if (this.y < 0) this.y = canvas.height;
+    if (this.y > canvas.height) this.y = 0;
+  }
+  draw() {
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(59, 130, 246, ${this.opacity})`;
+    ctx.fill();
+  }
+}
+
+let bgParticles = [];
+
+function initParticles() {
+  const pts = humanPoints();
+  particles = pts.map(p => new Particle(p.x, p.y));
+  bgParticles = Array.from({ length: 120 }, () => new BgParticle());
+}
+
+initParticles();
+
+let frameCount = 0;
+function animate() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // Draw grid lines (faint)
+  ctx.strokeStyle = 'rgba(30,70,130,0.15)';
+  ctx.lineWidth = 0.5;
+  for (let x = 0; x < canvas.width; x += 60) {
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
+  }
+  for (let y = 0; y < canvas.height; y += 60) {
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
+  }
+
+  bgParticles.forEach(p => { p.update(); p.draw(); });
+
+  // Connect nearby particles with lines
+  for (let i = 0; i < particles.length; i += 3) {
+    for (let j = i + 1; j < particles.length; j += 3) {
+      const dx = (particles[i].x - particles[j].x) * canvas.width;
+      const dy = (particles[i].y - particles[j].y) * canvas.height;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+      if (dist < 18) {
+        ctx.beginPath();
+        ctx.moveTo(particles[i].x * canvas.width, particles[i].y * canvas.height);
+        ctx.lineTo(particles[j].x * canvas.width, particles[j].y * canvas.height);
+        ctx.strokeStyle = `rgba(0, 212, 255, ${0.06 * (1 - dist / 18)})`;
+        ctx.lineWidth = 0.5;
+        ctx.stroke();
+      }
+    }
+  }
+
+  particles.forEach(p => { p.update(frameCount); p.draw(); });
+  frameCount++;
+  requestAnimationFrame(animate);
+}
+
+animate();
+
+// ============ SCROLL REVEAL ============
+const revealObs = new IntersectionObserver(entries => {
+  entries.forEach((e, i) => {
+    if (e.isIntersecting) setTimeout(() => e.target.classList.add('visible'), i * 60);
+  });
+}, { threshold: 0.08 });
+
+document.querySelectorAll('.reveal').forEach(el => revealObs.observe(el));
+
+// ============ FILTER TOGGLE ============
+function toggleFilter(el) {
+  el.classList.toggle('active');
+}
+
+// ============ SET QUESTION ============
+function setQuestion(text) {
+  document.getElementById('simQuestion').value = text;
+}
+
+// ============ SIMULATOR ============
+const loadingMessages = [
+  'Inicializando perfiles sintéticos...',
+  'Cargando datos demográficos de CDMX...',
+  'Consultando perfiles de Polanco, Condesa, Iztapalapa...',
+  'Simulando respuestas...',
+  'Agregando resultados...',
+  'Detectando objeciones principales...',
+  'Finalizando análisis...'
+];
+
+async function runSimulation() {
+  const question = document.getElementById('simQuestion').value.trim();
+  if (!question) {
+    document.getElementById('simQuestion').style.borderColor = '#ef4444';
+    setTimeout(() => document.getElementById('simQuestion').style.borderColor = 'var(--border)', 1500);
+    return;
+  }
+
+  const btn = document.getElementById('simBtn');
+  const loading = document.getElementById('simLoading');
+  const results = document.getElementById('simResults');
+
+  btn.disabled = true;
+  loading.classList.add('show');
+  results.classList.remove('show');
+
+  // Cycle loading messages
+  let msgIdx = 0;
+  const msgInterval = setInterval(() => {
+    document.getElementById('loadingText').textContent = loadingMessages[msgIdx % loadingMessages.length];
+    msgIdx++;
+  }, 1800);
+
+  try {
+    const res = await fetch('http://localhost:8000/simulate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ question })
+    });
+
+    if (!res.ok) throw new Error('Server error');
+    const data = await res.json();
+
+    clearInterval(msgInterval);
+    loading.classList.remove('show');
+    renderResults(data);
+    results.classList.add('show');
+
+  } catch (err) {
+    clearInterval(msgInterval);
+    loading.classList.remove('show');
+    document.getElementById('loadingText').textContent = '';
+
+    // Show fallback demo result
+    renderResults(getDemoResult(question));
+    results.classList.add('show');
+  }
+
+  btn.disabled = false;
+}
+
+function renderResults(data) {
+  const summary = data.summary || {};
+  const total = (summary['sí'] || summary['si'] || 0) + (summary['no'] || 0) + (summary['tal vez'] || 0);
+
+  const si = summary['sí'] || summary['si'] || 0;
+  const no = summary['no'] || 0;
+  const tv = summary['tal vez'] || 0;
+
+  const siPct = total ? Math.round(si / total * 100) : 0;
+  const noPct = total ? Math.round(no / total * 100) : 0;
+  const tvPct = total ? Math.round(tv / total * 100) : 0;
+
+  document.getElementById('resultBars').innerHTML = `
+    <div class="r-bar">
+      <div class="r-bar-top"><span>Sí</span><span>${siPct}% (${si} personas)</span></div>
+      <div class="r-track"><div class="r-fill" style="width:0%" data-w="${siPct}%"></div></div>
+    </div>
+    <div class="r-bar">
+      <div class="r-bar-top"><span>Tal vez</span><span>${tvPct}% (${tv} personas)</span></div>
+      <div class="r-track"><div class="r-fill" style="width:0%" data-w="${tvPct}%"></div></div>
+    </div>
+    <div class="r-bar">
+      <div class="r-bar-top"><span>No</span><span>${noPct}% (${no} personas)</span></div>
+      <div class="r-track"><div class="r-fill" style="width:0%; background:linear-gradient(90deg,#1e4d9b,#3b5fc0)" data-w="${noPct}%"></div></div>
+    </div>
+  `;
+
+  setTimeout(() => {
+    document.querySelectorAll('.r-fill').forEach(el => {
+      el.style.width = el.dataset.w;
+    });
+  }, 100);
+
+  const objections = data.top_objections || [];
+  document.getElementById('objectionsList').innerHTML = objections.map(o =>
+    `<div class="objection-item">${o}</div>`
+  ).join('');
+
+  const responses = data.detailed_responses || [];
+  document.getElementById('responsesList').innerHTML = responses.map(r => {
+    const cls = r.classification === 'sí' || r.classification === 'si' ? 'badge-si' :
+                r.classification === 'no' ? 'badge-no' : 'badge-talvez';
+    const preview = (r.response || '').slice(0, 120) + '...';
+    return `
+      <div class="resp-item">
+        <div class="resp-header">
+          <div>
+            <span class="resp-name">${r.name || 'Perfil'}</span>
+            <span class="resp-colonia"> · ${r.colonia || ''}</span>
+          </div>
+          <span class="resp-badge ${cls}">${r.classification}</span>
+        </div>
+        <div class="resp-text">${preview}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+function getDemoResult(q) {
+  return {
+    question: q,
+    summary: { 'sí': 4, 'no': 9, 'tal vez': 7 },
+    top_objections: [
+      'El precio supera el presupuesto disponible',
+      'Falta de confianza en servicios nuevos sin referencias',
+      'No aplica a su situación laboral o personal'
+    ],
+    detailed_responses: [
+      { name: 'Ana Torres', colonia: 'Roma Norte', classification: 'tal vez', response: 'Me parece interesante pero necesitaría más información sobre precios y garantías antes de tomar una decisión.' },
+      { name: 'Carlos Mendoza', colonia: 'Polanco', classification: 'sí', response: 'Definitivamente lo consideraría si la calidad del servicio es consistente y hay buenas referencias de otras empresas.' },
+      { name: 'María López', colonia: 'Iztapalapa', classification: 'no', response: 'No está dentro de mi presupuesto y no veo la necesidad en mi situación actual.' }
+    ]
+  };
+}
+</script>
+</body>
+</html>
